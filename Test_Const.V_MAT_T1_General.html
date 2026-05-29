@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test · Tema 1 — Modelos y Herramientas de Evaluación</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+
+  :root {
+    --bg:        #f5f0e8;
+    --surface:   #faf7f2;
+    --border:    #ddd5c4;
+    --violet:    #6b5b8a;
+    --violet-lt: #ede8f5;
+    --terra:     #b85c38;
+    --terra-lt:  #f5e8e2;
+    --correct:   #4a6fa5;
+    --correct-lt:#e4ecf7;
+    --wrong:     #b85c38;
+    --wrong-lt:  #f5e8e2;
+    --text:      #2c2416;
+    --muted:     #7a6e5f;
+    --gold:      #c9a84c;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--violet);
+    color: #fff;
+    padding: 2.4rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 18px,
+      rgba(255,255,255,.04) 18px,
+      rgba(255,255,255,.04) 19px
+    );
+  }
+  header .tag {
+    display: inline-block;
+    background: transparent;
+    color: var(--gold);
+    font-family: 'Source Serif 4', serif;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    padding: 0;
+    margin-bottom: .8rem;
+  }
+  header h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.25;
+    position: relative;
+  }
+  header p {
+    margin-top: .5rem;
+    font-size: .9rem;
+    opacity: .82;
+    position: relative;
+  }
+
+  /* ── STATS BAR ── */
+  #stats-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: .7rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .stat-pill {
+    font-size: .8rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+  }
+  .stat-pill strong { color: var(--text); font-weight: 600; }
+  #progress-wrap {
+    flex: 1;
+    min-width: 120px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  #progress-fill {
+    height: 100%;
+    background: var(--violet);
+    border-radius: 3px;
+    transition: width .4s ease;
+    width: 0%;
+  }
+
+  /* ── FILTERS ── */
+  #filter-wrap {
+    padding: 1.2rem 2rem .4rem;
+    display: flex;
+    gap: .5rem;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    font-family: 'Source Serif 4', serif;
+    font-size: .78rem;
+    padding: .3rem .85rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .filter-btn:hover,
+  .filter-btn.active {
+    background: var(--violet);
+    border-color: var(--violet);
+    color: #fff;
+  }
+
+  /* ── QUESTION CARDS ── */
+  #quiz-container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 1.2rem 1.5rem 3rem;
+  }
+
+  .block-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.05rem;
+    color: var(--violet);
+    border-bottom: 2px solid var(--violet);
+    padding-bottom: .3rem;
+    margin: 2rem 0 1rem;
+    letter-spacing: .02em;
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 1rem;
+    transition: box-shadow .2s;
+  }
+  .question-card:hover { box-shadow: 0 2px 12px rgba(107,91,138,.1); }
+
+  .q-header {
+    display: flex;
+    gap: .7rem;
+    align-items: flex-start;
+    margin-bottom: .9rem;
+  }
+  .q-num {
+    background: var(--violet);
+    color: #fff;
+    font-family: 'Playfair Display', serif;
+    font-size: .85rem;
+    font-weight: 700;
+    min-width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: .05rem;
+  }
+  .q-text {
+    font-size: .97rem;
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .options { display: flex; flex-direction: column; gap: .45rem; }
+
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    padding: .55rem .85rem;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: .92rem;
+    transition: all .18s;
+    background: var(--bg);
+    line-height: 1.5;
+  }
+  .option-label:hover { border-color: var(--violet); background: var(--violet-lt); }
+  .option-label input[type="radio"] { margin-top: .18rem; flex-shrink: 0; accent-color: var(--violet); }
+  .option-label.selected  { border-color: var(--violet); background: var(--violet-lt); }
+  .option-label.correct   { border-color: var(--correct); background: var(--correct-lt); }
+  .option-label.wrong     { border-color: var(--wrong);   background: var(--wrong-lt); }
+
+  .feedback {
+    display: none;
+    margin-top: .75rem;
+    padding: .55rem .9rem;
+    border-radius: 5px;
+    font-size: .86rem;
+    line-height: 1.5;
+  }
+  .feedback.show  { display: block; }
+  .feedback.fb-ok { background: var(--correct-lt); color: var(--correct); border-left: 3px solid var(--correct); }
+  .feedback.fb-ko { background: var(--wrong-lt);   color: var(--wrong);   border-left: 3px solid var(--wrong); }
+
+  /* ── BUTTONS ── */
+  #btn-row {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 1.5rem 2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .btn {
+    font-family: 'Source Serif 4', serif;
+    font-size: .9rem;
+    padding: .7rem 1.8rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: opacity .2s, transform .1s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--violet); color: #fff; }
+  .btn-primary:hover { opacity: .88; }
+  .btn-secondary { background: var(--surface); border: 1.5px solid var(--border); color: var(--muted); }
+  .btn-secondary:hover { border-color: var(--terra); color: var(--terra); }
+
+  /* ── RESULTS ── */
+  #results {
+    display: none;
+    max-width: 860px;
+    margin: 0 auto 3rem;
+    padding: 0 1.5rem;
+  }
+  .results-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 2.2rem 2rem;
+    text-align: center;
+  }
+  .results-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--violet);
+    margin-bottom: 1.2rem;
+  }
+  .ring-wrap {
+    display: inline-block;
+    margin: .5rem 0 1.2rem;
+  }
+  .ring-wrap svg { display: block; }
+  #score-circle {
+    stroke: var(--violet);
+    stroke-dasharray: 314;
+    stroke-dashoffset: 314;
+    transition: stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);
+    stroke-linecap: round;
+  }
+  #pct-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    fill: var(--violet);
+  }
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    margin: .8rem 0 1rem;
+  }
+  .result-stats div { font-size: .88rem; color: var(--muted); }
+  .result-stats span {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+  .s-ok { color: var(--correct); }
+  .s-ko { color: var(--wrong); }
+  #score-msg {
+    font-size: .95rem;
+    color: var(--muted);
+    margin-top: .4rem;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tag">Construcción V · Construcción Sostenible</div>
+  <h1>Tema 1 — Modelos y Herramientas de Evaluación</h1>
+  <p>Bloque 3: Evaluación ambiental de productos de construcción</p>
+</header>
+
+<div id="stats-bar">
+  <div class="stat-pill">Preguntas respondidas: <strong id="s-answered">0</strong></div>
+  <div class="stat-pill">Total: <strong id="s-total">0</strong></div>
+  <div id="progress-wrap"><div id="progress-fill"></div></div>
+</div>
+
+<div id="filter-wrap"></div>
+<div id="quiz-container"></div>
+<div id="btn-row">
+  <button class="btn btn-primary" id="check-all-btn" onclick="checkAll()">Corregir todo</button>
+  <button class="btn btn-secondary" onclick="resetQuiz()">Reiniciar</button>
+</div>
+<div id="results">
+  <div class="results-card">
+    <h2>Resultado final</h2>
+    <div class="ring-wrap">
+      <svg width="130" height="130" viewBox="0 0 110 110">
+        <circle cx="55" cy="55" r="50" fill="none" stroke="#e8e2d8" stroke-width="9"/>
+        <circle id="score-circle" cx="55" cy="55" r="50" fill="none" stroke-width="9"
+          transform="rotate(-90 55 55)"/>
+        <text id="pct-val" x="55" y="62" text-anchor="middle" font-family="serif">0%</text>
+      </svg>
+    </div>
+    <div class="result-stats">
+      <div><span class="s-ok" id="stat-ok">0</span>Correctas</div>
+      <div><span class="s-ko" id="stat-fail">0</span>Incorrectas</div>
+    </div>
+    <div id="score-msg"></div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  BANCO DE PREGUNTAS
+// ─────────────────────────────────────────────
+const QUESTIONS = [
+
+  // ══ BLOQUE 1: INTRODUCCIÓN Y CONTEXTO ══
+  { block:"Bloque 1 · Introducción y contexto",
+    q:"¿Qué porcentaje de las extracciones de materias primas de la litosfera consume la construcción?",
+    opts:["20–30%","45–60%","70–80%","10–15%"], correct:1,
+    fb_ok:"Correcto. La construcción consume entre el 45 y el 60 % de las extracciones de materias primas de la litosfera.",
+    fb_ko:"Incorrecto. La cifra correcta es 45–60 %." },
+
+  { block:"Bloque 1 · Introducción y contexto",
+    q:"¿Qué porcentaje aproximado de las emisiones de CO₂ a la atmósfera provoca la industria de la construcción y el uso de los edificios?",
+    opts:["25 %","35 %","50 %","65 %"], correct:2,
+    fb_ok:"Correcto. Casi el 50 % de las emisiones de CO₂ están provocadas por la construcción y el uso de los edificios.",
+    fb_ko:"Incorrecto. La cifra correcta es aproximadamente el 50 %." },
+
+  { block:"Bloque 1 · Introducción y contexto",
+    q:"¿Cuál es la secuencia correcta del ciclo de vida de un material de construcción según el modelo lineal clásico?",
+    opts:[
+      "Fabricación → Recursos naturales → Construcción → Uso → Residuo",
+      "Recursos naturales → Fabricación → Construcción → Uso → Edificio obsoleto → Residuo",
+      "Uso → Fabricación → Construcción → Recursos → Residuo",
+      "Recursos → Uso → Fabricación → Residuo → Construcción"
+    ], correct:1,
+    fb_ok:"Correcto. La secuencia es: recursos naturales → fabricación → construcción → uso → edificio obsoleto → residuo (vertedero).",
+    fb_ko:"Incorrecto. La secuencia correcta empieza en los recursos naturales y termina en el residuo." },
+
+
+
+  // ══ BLOQUE 2: CONCEPTOS BÁSICOS ══
+  { block:"Bloque 2 · Conceptos básicos",
+    q:"¿Cómo se define el concepto de 'impacto ambiental'?",
+    opts:[
+      "Daño producido por una obra de construcción",
+      "Variación de la calidad del entorno causada por una acción",
+      "Emisión de contaminantes al aire durante la fabricación",
+      "Conjunto de residuos generados por un edificio"
+    ], correct:1,
+    fb_ok:"Correcto. El impacto ambiental se define como la variación de la calidad del entorno causada por una acción.",
+    fb_ko:"Incorrecto. La definición correcta es: variación de la calidad del entorno causada por una acción." },
+
+  { block:"Bloque 2 · Conceptos básicos",
+    q:"¿Cómo se denomina el sistema en que el sistema edificación es considerado un sistema abierto en permanente interacción con su entorno?",
+    opts:["Sistema lineal","Sistema obra de edificación","Sistema CPEIR","Sistema ACV"], correct:1,
+    fb_ok:"Correcto. El Sistema Obra de Edificación es un sistema abierto en permanente interacción con su entorno.",
+    fb_ko:"Incorrecto. Se denomina Sistema Obra de Edificación." },
+
+
+
+  { block:"Bloque 2 · Conceptos básicos",
+    q:"¿Qué es un 'indicador' en el contexto de la evaluación ambiental?",
+    opts:[
+      "Un valor normativo que no debe superarse",
+      "Una variable observada usada para dar cuenta de una realidad no observada",
+      "Un certificado emitido por un organismo oficial",
+      "Un tipo de etiqueta ecológica"
+    ], correct:1,
+    fb_ok:"Correcto. Un indicador es una variable observada que se usa para dar cuenta de una realidad no observada.",
+    fb_ko:"Incorrecto. Un indicador es una variable observada para representar una realidad no directamente observable." },
+
+  { block:"Bloque 2 · Conceptos básicos",
+    q:"¿Cuáles son los cinco elementos del sistema CPEIR?",
+    opts:[
+      "Contaminación, Producción, Energía, Impacto, Reciclaje",
+      "Fuerza Conductora, Presión, Estado, Impacto, Respuesta",
+      "Ciclo, Producto, Evaluación, Indicador, Resultado",
+      "Construcción, Planificación, Ejecución, Inspección, Resultado"
+    ], correct:1,
+    fb_ok:"Correcto. CPEIR = Fuerza Conductora (Industria), Presión (emisión), Estado (Medio Ambiente), Impacto (cambio climático), Respuesta (regulación).",
+    fb_ko:"Incorrecto. Las siglas CPEIR corresponden a: Fuerza Conductora, Presión, Estado, Impacto y Respuesta." },
+
+
+
+  // ══ BLOQUE 3: CARACTERIZACIÓN Y EVALUACIÓN DE IMPACTOS ══
+  { block:"Bloque 3 · Caracterización y evaluación de impactos",
+    q:"¿Cuál de estas NO es una causa de impactos ambientales a lo largo del ciclo de vida de los edificios?",
+    opts:[
+      "Extracción y producción de materiales",
+      "Puesta en obra",
+      "Uso y mantenimiento",
+      "El color de la fachada exterior"
+    ], correct:3,
+    fb_ok:"Correcto. El color de la fachada no es una causa de impacto ambiental en el ciclo de vida.",
+    fb_ko:"Incorrecto. El color de la fachada no está relacionado con las causas de impacto. Las causas son extracción, puesta en obra, uso y retirada." },
+
+  { block:"Bloque 3 · Caracterización y evaluación de impactos",
+    q:"¿Cuál de las siguientes clasificaciones agrupa correctamente los impactos ambientales del sistema edificación?",
+    opts:[
+      "Ambientales, técnicos, económicos y socioculturales",
+      "Físicos, químicos, biológicos y sociales",
+      "Locales, regionales, nacionales e internacionales",
+      "Directos, indirectos, acumulativos y sinérgicos"
+    ], correct:0,
+    fb_ok:"Correcto. Los impactos se clasifican en: ambientales (medio ambiente y salud), técnicos, económicos y socioculturales.",
+    fb_ko:"Incorrecto. La clasificación correcta es: ambientales, técnicos, económicos y socioculturales." },
+
+  { block:"Bloque 3 · Caracterización y evaluación de impactos",
+    q:"¿Qué indica la eutrofización como impacto ambiental sobre el agua?",
+    opts:[
+      "Acidificación del suelo por lluvias ácidas",
+      "Crecimiento excesivo de algas por exceso de nutrientes",
+      "Contaminación del aire por partículas en suspensión",
+      "Agotamiento de la capa de ozono"
+    ], correct:1,
+    fb_ok:"Correcto. La eutrofización es el crecimiento excesivo de algas por enriquecimiento artificial de las aguas con nutrientes.",
+    fb_ko:"Incorrecto. La eutrofización se refiere al incremento de nutrientes en el agua que provoca el crecimiento excesivo de algas." },
+
+  { block:"Bloque 3 · Caracterización y evaluación de impactos",
+    q:"¿Cuáles son los indicadores ambientales cuantitativos principales para evaluar el impacto de los materiales?",
+    opts:[
+      "Solo coste económico y peso",
+      "Consumo materias primas/agua, consumo energético, emisiones/polvo y generación de residuos/ruido",
+      "Únicamente las emisiones de CO₂ y los residuos sólidos",
+      "Temperatura interior, humedad relativa y ventilación"
+    ], correct:1,
+    fb_ok:"Correcto. Los indicadores ambientales son: consumo de materias primas y agua, consumo energético, generación de emisiones y polvo, generación de residuos y ruido.",
+    fb_ko:"Incorrecto. Los indicadores ambientales incluyen consumo de recursos, energía, emisiones y residuos." },
+
+  { block:"Bloque 3 · Caracterización y evaluación de impactos",
+    q:"En la evaluación de materiales, ¿qué factores influyen en el indicador 'consumo de materias primas'?",
+    opts:[
+      "Únicamente la cantidad en m³ o kg",
+      "Cantidad, grado de renovabilidad, procedencia, tipo de materia prima, tipo de ecosistema y distancia",
+      "Solo la distancia al origen y el precio de mercado",
+      "La resistencia mecánica y la durabilidad"
+    ], correct:1,
+    fb_ok:"Correcto. El indicador de consumo de materias primas considera cantidad, renovabilidad, procedencia, tipo (primaria/secundaria), ecosistema (sensible/protegido) y distancia.",
+    fb_ko:"Incorrecto. No solo la cantidad: también se valoran renovabilidad, procedencia, tipo de ecosistema y distancia." },
+
+
+
+  { block:"Bloque 3 · Caracterización y evaluación de impactos",
+    q:"¿Cuáles de estos son impactos de la fase de extracción de materiales?",
+    opts:[
+      "Solo contaminación del aire",
+      "Agotamiento de recursos, transformación del medio, contaminación y cambio climático",
+      "Solo generación de residuos y ruido",
+      "Únicamente el cambio climático"
+    ], correct:1,
+    fb_ok:"Correcto. La fase de extracción genera impactos de agotamiento de recursos, transformación del medio, contaminación y cambio climático.",
+    fb_ko:"Incorrecto. Los impactos de la fase de extracción incluyen agotamiento de recursos, transformación del medio, contaminación y cambio climático." },
+
+  { block:"Bloque 3 · Caracterización y evaluación de impactos",
+    q:"¿En qué fases del ciclo de vida se genera la mayor variedad de impactos, incluyendo RCD, emisiones, polvo, ruido y transformación del medio?",
+    opts:["Extracción","Producción","Puesta en obra","Solo en uso y mantenimiento"], correct:2,
+    fb_ok:"Correcto. La fase de puesta en obra genera la mayor variedad de impactos: agotamiento/desaprovechamiento de recursos, transformación del medio, contaminación, cambio climático, RCD, aguas residuales, emisiones, polvo y ruido.",
+    fb_ko:"Incorrecto. Es la fase de puesta en obra la que genera la mayor variedad." },
+
+  { block:"Bloque 3 · Caracterización y evaluación de impactos",
+    q:"¿Qué impacto específico se asocia principalmente a la fase de retirada de residuos que no se da en otras fases?",
+    opts:["Cambio climático","Colapso de vertederos","Consumo de agua","Emisiones de CO₂"], correct:1,
+    fb_ok:"Correcto. El colapso de vertederos es un impacto característico de la fase de retirada de residuos.",
+    fb_ko:"Incorrecto. El colapso de vertederos es el impacto específico de la fase de retirada." },
+
+  { block:"Bloque 3 · Caracterización y evaluación de impactos",
+    q:"¿Cuál es la definición de 'cambio climático' según la Convención Marco de las Naciones Unidas?",
+    opts:[
+      "El aumento de temperatura causado exclusivamente por causas naturales",
+      "El cambio originado directa o indirectamente por la acción del hombre que se suma a la variabilidad natural del clima",
+      "La variación estacional de las temperaturas medias globales",
+      "El fenómeno de lluvia ácida originado por SO₂ y NOx"
+    ], correct:1,
+    fb_ok:"Correcto. La CMNUCC define el cambio climático como el cambio originado directa o indirectamente por la acción del hombre que se suma a la variabilidad natural del clima.",
+    fb_ko:"Incorrecto. La definición de la ONU incluye la acción humana sumada a la variabilidad natural." },
+
+  { block:"Bloque 3 · Caracterización y evaluación de impactos",
+    q:"¿Cuál es la principal causa antropogénica del cambio climático?",
+    opts:[
+      "El incremento de residuos sólidos urbanos",
+      "El efecto invernadero antropogénico por aumento de CO₂ y el adelgazamiento de la capa de ozono por CFC",
+      "El agotamiento de los acuíferos subterráneos",
+      "La sobreexplotación de los bosques tropicales"
+    ], correct:1,
+    fb_ok:"Correcto. Las principales causas antropogénicas son el efecto invernadero por ↑CO₂ y el adelgazamiento de la capa de ozono por emisiones CFC.",
+    fb_ko:"Incorrecto. Las causas principales son el efecto invernadero por CO₂ y las emisiones CFC que adelgazan la capa de ozono." },
+
+  { block:"Bloque 3 · Caracterización y evaluación de impactos",
+    q:"¿Cuáles son los 'otros indicadores' no ambientales que también se valoran en la selección de materiales?",
+    opts:[
+      "Solo coste y peso",
+      "Técnicos (prestaciones, durabilidad), económicos (coste CV) y sociales (valor sociocultural, empleo)",
+      "Únicamente indicadores técnicos de resistencia",
+      "Solo los indicadores económicos de coste"
+    ], correct:1,
+    fb_ok:"Correcto. Además de los ambientales, se valoran indicadores técnicos (prestaciones y durabilidad), económicos (coste a lo largo del ciclo de vida) y sociales (valor sociocultural y capacidad de generación de empleo).",
+    fb_ko:"Incorrecto. Los otros indicadores son técnicos, económicos y sociales." },
+
+  // ══ BLOQUE 4: ANÁLISIS DE CICLO DE VIDA ══
+
+
+  { block:"Bloque 4 · ACV — Análisis de Ciclo de Vida",
+    q:"¿Cuáles son las 4 fases de un estudio de ACV?",
+    opts:[
+      "Extracción, fabricación, uso y reciclaje",
+      "Objetivo y alcance, inventario, análisis de impactos e interpretación",
+      "Producción, construcción, uso y demolición",
+      "Diseño, ejecución, mantenimiento y retirada"
+    ], correct:1,
+    fb_ok:"Correcto. Las fases del ACV son: determinación del objetivo y alcance, análisis de inventario, análisis de impactos (midpoint) e interpretación.",
+    fb_ko:"Incorrecto. Las fases del ACV son: objetivo/alcance, inventario, análisis de impactos e interpretación." },
+
+  { block:"Bloque 4 · ACV — Análisis de Ciclo de Vida",
+    q:"En el análisis de inventario del ACV, ¿qué tipo de datos se recopilan?",
+    opts:[
+      "Solo datos económicos de costes de materiales",
+      "Recursos empleados (materiales/energía) y emisiones/residuos",
+      "Únicamente las emisiones de CO₂ del proceso productivo",
+      "Solo los residuos sólidos generados"
+    ], correct:1,
+    fb_ok:"Correcto. El inventario recopila los recursos empleados (materiales y energía) y las emisiones y residuos generados.",
+    fb_ko:"Incorrecto. El inventario del ACV incluye recursos empleados y emisiones/residuos." },
+
+  { block:"Bloque 4 · ACV — Análisis de Ciclo de Vida",
+    q:"¿Cómo se denominan las etapas del ciclo de vida de un producto de construcción según la norma europea?",
+    opts:[
+      "Etapas A, B, C y D",
+      "Extracción, fabricación, uso y fin de vida",
+      "Fases 1, 2, 3 y 4",
+      "Producción, construcción, servicio y eliminación"
+    ], correct:0,
+    fb_ok:"Correcto. Las etapas se denominan A (producto/construcción), B (uso y mantenimiento), C (fin de vida) y D (fuera del sistema).",
+    fb_ko:"Incorrecto. La nomenclatura normativa es A, B, C y D." },
+
+  { block:"Bloque 4 · ACV — Análisis de Ciclo de Vida",
+    q:"¿Qué comprende la Etapa I (A1-A3) del ciclo de vida de un producto?",
+    opts:[
+      "Proceso de construcción e instalación",
+      "Suministro de materia prima, transporte y manufactura",
+      "Uso, mantenimiento y reparación",
+      "Deconstrucción, transporte y disposición final"
+    ], correct:1,
+    fb_ok:"Correcto. La Etapa I (A1-A3) comprende: suministro de materia prima (A1), transporte (A2) y manufactura/fabricación (A3).",
+    fb_ko:"Incorrecto. La Etapa I cubre A1 (suministro MP), A2 (transporte) y A3 (manufactura)." },
+
+
+
+  { block:"Bloque 4 · ACV — Análisis de Ciclo de Vida",
+    q:"¿Cómo se denomina la energía asociada a las fases de producción, construcción y mantenimiento de un edificio (A1-3, A4-5, B1-4, B5, C1-4)?",
+    opts:["Energía operacional","Energía embebida (embodied energy)","Energía primaria","Energía renovable"], correct:1,
+    fb_ok:"Correcto. La energía embebida (embodied energy) corresponde a las fases de producción, construcción y mantenimiento.",
+    fb_ko:"Incorrecto. Se denomina energía embebida (embodied energy)." },
+
+  { block:"Bloque 4 · ACV — Análisis de Ciclo de Vida",
+    q:"¿Qué recoge el 'carbono embebido inicial'?",
+    opts:["Fases B6 y B7","Fases A1-A5","Fases B1-B5 y C1-C4","Solo la fase C1"], correct:1,
+    fb_ok:"Correcto. El carbono embebido inicial corresponde a las fases A1-A5 (producto y proceso de construcción).",
+    fb_ko:"Incorrecto. El carbono embebido inicial son las fases A1-A5." },
+
+  { block:"Bloque 4 · ACV — Análisis de Ciclo de Vida",
+    q:"¿Qué es el 'carbono de ciclo de vida' de un edificio?",
+    opts:[
+      "Solo las emisiones de la fase de uso",
+      "Carbono embebido más carbono operativo",
+      "Únicamente el carbono embebido inicial (A1-A5)",
+      "Las emisiones de CO₂ del módulo C4 (eliminación)"
+    ], correct:1,
+    fb_ok:"Correcto. El carbono de ciclo de vida = carbono embebido (A1-5, B1-5, C1-4) + carbono operativo (B6).",
+    fb_ko:"Incorrecto. El carbono de ciclo de vida suma el carbono embebido y el carbono operativo." },
+
+  { block:"Bloque 4 · ACV — Análisis de Ciclo de Vida",
+    q:"El análisis de inventario de la fabricación de 1 tonelada de aluminio muestra, entre otros, ¿qué material principal se usa como materia prima?",
+    opts:["Caliza (1.930 kg)","Bauxita (1.930 kg)","Hierro (1.930 kg)","Carbón (1.930 kg)"], correct:1,
+    fb_ok:"Correcto. Se emplean 1.930 kg de bauxita para fabricar 1.000 kg de aluminio.",
+    fb_ko:"Incorrecto. La materia prima principal del aluminio es la bauxita, con 1.930 kg por tonelada de aluminio." },
+
+  { block:"Bloque 4 · ACV — Análisis de Ciclo de Vida",
+    q:"¿Cuáles son las categorías de 'daño' (damage categories) en el análisis de impactos del ACV?",
+    opts:[
+      "Agua, suelo y aire",
+      "Salud humana, calidad del ecosistema y recursos",
+      "Energía, residuos y emisiones",
+      "Extracción, producción y uso"
+    ], correct:1,
+    fb_ok:"Correcto. Las damage categories son: Human Health (salud humana), Ecosystem Quality (calidad del ecosistema) y Resources (recursos).",
+    fb_ko:"Incorrecto. Las categorías de daño son salud humana, calidad del ecosistema y recursos." },
+
+  { block:"Bloque 4 · ACV — Análisis de Ciclo de Vida",
+    q:"¿Qué unidad de referencia se usa para el calentamiento global en el ACV?",
+    opts:["kWh","kg CO₂ eq","kg SO₂ eq","MJ"], correct:1,
+    fb_ok:"Correcto. El calentamiento global se mide en kg CO₂ equivalente (PCG - Potencial de Calentamiento Global).",
+    fb_ko:"Incorrecto. La unidad para el calentamiento global es kg CO₂ eq." },
+
+  { block:"Bloque 4 · ACV — Análisis de Ciclo de Vida",
+    q:"¿Qué unidad de referencia se usa para la acidificación en el ACV?",
+    opts:["kg CO₂ eq","kg SO₂ eq","kg NO₃⁻ eq","MJ"], correct:1,
+    fb_ok:"Correcto. La acidificación se mide en kg SO₂ equivalente (Potencial de Acidificación - PA).",
+    fb_ko:"Incorrecto. La acidificación se mide en kg SO₂ eq." },
+
+  { block:"Bloque 4 · ACV — Análisis de Ciclo de Vida",
+    q:"¿Qué factor de caracterización se utiliza para la reducción de la capa de ozono?",
+    opts:["PCG","PAO (Potencial de Agotamiento de la Capa de Ozono)","PE (Potencial de Eutrofización)","PFOF"], correct:1,
+    fb_ok:"Correcto. Para la reducción de la capa de ozono se usa el PAO, medido en kg CFC-11 equivalente.",
+    fb_ko:"Incorrecto. El indicador es PAO (Potencial de Agotamiento de la capa de Ozono) en kg CFC-11 eq." },
+
+  { block:"Bloque 4 · ACV — Análisis de Ciclo de Vida",
+    q:"¿Qué norma regula la evaluación del comportamiento ambiental de los edificios mediante métodos de cálculo?",
+    opts:["ISO 14001","UNE-EN 15978","UNE-EN 15804","ISO 9001"], correct:1,
+    fb_ok:"Correcto. La UNE-EN 15978 regula la evaluación del comportamiento ambiental de los edificios y sus métodos de cálculo.",
+    fb_ko:"Incorrecto. La norma aplicable es UNE-EN 15978." },
+
+  // ══ BLOQUE 5: ETIQUETAS ECOLÓGICAS ══
+  { block:"Bloque 5 · Etiquetas ecológicas",
+    q:"¿Qué son las etiquetas ecológicas?",
+    opts:[
+      "Sellos que certifican el precio más bajo del mercado",
+      "Sellos otorgados por organismos oficiales que garantizan bajo impacto ambiental del material",
+      "Certificados de resistencia mecánica de los materiales",
+      "Documentos de gestión de residuos de obra"
+    ], correct:1,
+    fb_ok:"Correcto. Son sellos otorgados por organismos oficiales que garantizan que el material tiene bajo impacto ambiental.",
+    fb_ko:"Incorrecto. Las etiquetas ecológicas son sellos oficiales de bajo impacto ambiental." },
+
+  { block:"Bloque 5 · Etiquetas ecológicas",
+    q:"¿Cuál de las siguientes características NO corresponde a las etiquetas ecológicas?",
+    opts:[
+      "Proporcionan información medioambiental veraz y eficaz",
+      "Se presentan en forma de logotipos normalizados",
+      "Son obligatorias para todos los productos de construcción",
+      "Complementan la información obligatoria del producto (marcado CE)"
+    ], correct:2,
+    fb_ok:"Correcto. Las etiquetas ecológicas son de carácter voluntario, no obligatorio.",
+    fb_ko:"Incorrecto. Las etiquetas ecológicas son voluntarias, no obligatorias." },
+
+  { block:"Bloque 5 · Etiquetas ecológicas",
+    q:"¿Cuál es la etiqueta ecológica de Tipo I según ISO 14024?",
+    opts:[
+      "Autodeclaraciones ambientales del fabricante",
+      "Ecoetiquetas verificadas por terceros, concedidas por organismos gubernamentales o no lucrativos",
+      "Declaraciones ambientales de producto basadas en ACV",
+      "Etiquetas del fabricante sobre reciclabilidad"
+    ], correct:1,
+    fb_ok:"Correcto. Las etiquetas Tipo I son ecoetiquetas verificadas por terceros, concedidas por organismos gubernamentales o no lucrativos.",
+    fb_ko:"Incorrecto. El Tipo I (ISO 14024) corresponde a ecoetiquetas verificadas por terceros." },
+
+  { block:"Bloque 5 · Etiquetas ecológicas",
+    q:"¿Cuál es la característica principal de las etiquetas Tipo II (ISO 14021)?",
+    opts:[
+      "Son verificadas por terceros independientes",
+      "Son autodeclaraciones del fabricante de baja credibilidad",
+      "Están basadas en un ACV completo",
+      "Son las más adecuadas para productos de construcción"
+    ], correct:1,
+    fb_ok:"Correcto. Las Tipo II son autodeclaraciones del fabricante, con baja credibilidad, que informan sobre un solo aspecto ambiental.",
+    fb_ko:"Incorrecto. Las Tipo II son autodeclaraciones del fabricante con baja credibilidad." },
+
+  { block:"Bloque 5 · Etiquetas ecológicas",
+    q:"¿Qué tipo de etiqueta ecológica es la más adecuada para productos de construcción según la normativa?",
+    opts:["Tipo I (ISO 14024)","Tipo II (ISO 14021)","Tipo III (ISO 14025)","EU Eco-Label"], correct:2,
+    fb_ok:"Correcto. Las etiquetas Tipo III (ISO 14025) — Declaraciones Ambientales de Producto — son las más adecuadas para productos de construcción.",
+    fb_ko:"Incorrecto. El Tipo III (ISO 14025) es el más adecuado para productos de construcción." },
+
+  { block:"Bloque 5 · Etiquetas ecológicas",
+    q:"¿En qué se basan las etiquetas Tipo III (ISO 14025)?",
+    opts:[
+      "En declaraciones del fabricante sin verificación externa",
+      "En una prueba de resistencia mecánica del producto",
+      "En el Análisis de Ciclo de Vida (ACV), realizadas por terceros según ISO 14040",
+      "En criterios estéticos y de diseño del producto"
+    ], correct:2,
+    fb_ok:"Correcto. Las etiquetas Tipo III están basadas en el ACV y son realizadas por terceros conforme a ISO 14040.",
+    fb_ko:"Incorrecto. Las Tipo III se basan en el ACV y son verificadas por terceros." },
+
+
+
+  { block:"Bloque 5 · Etiquetas ecológicas",
+    q:"¿Cuál es la etiqueta ecológica más antigua del mundo, vigente desde 1978?",
+    opts:["EU Eco-Label","Ángel Azul (Alemania)","FSC","AENOR Medio Ambiente"], correct:1,
+    fb_ok:"Correcto. El Ángel Azul (Der Blaue Engel) de Alemania es la etiqueta ecológica más antigua, vigente desde 1978.",
+    fb_ko:"Incorrecto. El Ángel Azul alemán es la más antigua, desde 1978." },
+
+  { block:"Bloque 5 · Etiquetas ecológicas",
+    q:"¿Cuál es el objetivo principal del EU Eco-Label?",
+    opts:[
+      "Certificar la resistencia al fuego de los productos",
+      "Promover la fabricación con el menor perjuicio posible para el medio ambiente e informar a los consumidores",
+      "Garantizar el menor precio de mercado del producto",
+      "Certificar la procedencia nacional del material"
+    ], correct:1,
+    fb_ok:"Correcto. El EU Eco-Label busca promover la fabricación con mínimo perjuicio ambiental e informar a los consumidores.",
+    fb_ko:"Incorrecto. El objetivo es promover fabricación sostenible e informar a los consumidores." },
+
+  { block:"Bloque 5 · Etiquetas ecológicas",
+    q:"¿Cuál es el carácter del EU Eco-Label?",
+    opts:["Obligatorio para todos los productos de la UE","Voluntario","Solo obligatorio para productos de construcción","Obligatorio solo en España"], correct:1,
+    fb_ok:"Correcto. El EU Eco-Label tiene carácter voluntario.",
+    fb_ko:"Incorrecto. El EU Eco-Label es voluntario." },
+
+  { block:"Bloque 5 · Etiquetas ecológicas",
+    q:"¿Qué certifica el FSC (Forest Stewardship Council)?",
+    opts:[
+      "Que el edificio tiene alta eficiencia energética",
+      "Que los bosques se han gestionado respetando el medio ambiente y los derechos humanos",
+      "Que el producto tiene bajo contenido en CO₂",
+      "Que el material es 100 % reciclado"
+    ], correct:1,
+    fb_ok:"Correcto. El FSC certifica que los bosques se han gestionado respetando el medio ambiente y los derechos humanos.",
+    fb_ko:"Incorrecto. El FSC certifica la gestión forestal sostenible." },
+
+  { block:"Bloque 5 · Etiquetas ecológicas",
+    q:"¿Cuántos tipos de etiquetas FSC existen y cuáles son?",
+    opts:[
+      "2 tipos: 100 % y reciclado",
+      "3 tipos: 100 %, Fuentes Mixtas y Reciclado",
+      "4 tipos: 100 %, Mixto, Reciclado y Controlado",
+      "Solo 1 tipo universal"
+    ], correct:1,
+    fb_ok:"Correcto. El FSC emite 3 tipos: 100 % (solo bosques certificados), Fuentes Mixtas y Reciclado.",
+    fb_ko:"Incorrecto. El FSC tiene 3 tipos: 100 %, Fuentes Mixtas y Reciclado." },
+
+  { block:"Bloque 5 · Etiquetas ecológicas",
+    q:"¿Cuál es la etiqueta ecológica autonómica española mencionada en el tema?",
+    opts:[
+      "AENOR-Medio Ambiente",
+      "Ángel Azul",
+      "Distintiu de Garantia de Qualitat Ambiental (Cataluña)",
+      "EU Eco-Label"
+    ], correct:2,
+    fb_ok:"Correcto. El Distintiu de Garantia de Qualitat Ambiental es la etiqueta autonómica de Cataluña.",
+    fb_ko:"Incorrecto. La etiqueta autonómica es el Distintiu de Garantia de Qualitat Ambiental de Cataluña." },
+
+  // ══ BLOQUE 6: DAP ══
+  { block:"Bloque 6 · Declaraciones Ambientales de Producto (DAP)",
+    q:"¿Cómo define la norma UNE 14025 las Declaraciones Ambientales de Producto?",
+    opts:[
+      "Un certificado de resistencia mecánica del producto",
+      "Conjunto de datos ambientales agrupados en categorías de parámetros ambientales predeterminados",
+      "Un sello de precio máximo garantizado",
+      "Una guía de instalación del producto"
+    ], correct:1,
+    fb_ok:"Correcto. Una DAP es el conjunto de datos ambientales agrupados en categorías de parámetros ambientales predeterminados (UNE 14025).",
+    fb_ko:"Incorrecto. La definición UNE 14025 dice: conjunto de datos ambientales agrupados en categorías de parámetros ambientales predeterminados." },
+
+  { block:"Bloque 6 · Declaraciones Ambientales de Producto (DAP)",
+    q:"Según el Reglamento UE 305/2011, ¿a partir de qué fecha deben declarar su impacto ambiental todos los productos de construcción, preferiblemente mediante una DAP?",
+    opts:["Enero de 2010","Julio de 2013","Enero de 2026","Enero de 2030"], correct:1,
+    fb_ok:"Correcto. A partir de julio de 2013, todos los productos de construcción deben declarar su impacto ambiental basado en ACV, preferiblemente mediante DAP.",
+    fb_ko:"Incorrecto. La fecha es julio de 2013." },
+
+  { block:"Bloque 6 · Declaraciones Ambientales de Producto (DAP)",
+    q:"¿Qué son las RCP (Reglas de Categoría de Producto)?",
+    opts:[
+      "Un tipo de residuo de construcción",
+      "Reglas que determinan cómo calcular y comunicar una DAP para una tipología de producto",
+      "Un sistema de certificación energética de edificios",
+      "Una norma para la gestión de RCD"
+    ], correct:1,
+    fb_ko:"Incorrecto. Las RCP determinan cómo calcular y comunicar una DAP para una tipología de producto.",
+    fb_ok:"Correcto. Las RCP determinan cómo se debe calcular y comunicar una DAP para una tipología específica de producto." },
+
+  { block:"Bloque 6 · Declaraciones Ambientales de Producto (DAP)",
+    q:"¿Cuál de estos organismos certificadores de DAP tiene carácter internacional con más de 500 DAP registradas?",
+    opts:["DAPc","EPD Aenor","EPD System","OpenDAP"], correct:2,
+    fb_ok:"Correcto. El EPD System es internacional y cuenta con más de 500 DAP y más de 100 RCP.",
+    fb_ko:"Incorrecto. El EPD System (internacional) tiene más de 500 DAP." },
+
+  { block:"Bloque 6 · Declaraciones Ambientales de Producto (DAP)",
+    q:"¿Qué norma establece la estructura armonizada para que las DAP de productos de construcción se obtengan, verifiquen y presenten de forma coherente?",
+    opts:["ISO 14001","UNE-EN 15804","ISO 14025","EN 15978"], correct:1,
+    fb_ok:"Correcto. La UNE-EN 15804 proporciona la estructura armonizada para DAP de productos de construcción.",
+    fb_ko:"Incorrecto. Es la UNE-EN 15804 la que regula la estructura armonizada de las DAP de construcción." },
+
+
+
+  { block:"Bloque 6 · Declaraciones Ambientales de Producto (DAP)",
+    q:"¿Qué sistemas de certificación de edificios recogen en sus evaluaciones el uso de materiales con DAP?",
+    opts:["Solo BREEAM","LEED y VERDE","Solo PASSIVHAUS","Solo LEED"], correct:1,
+    fb_ok:"Correcto. Tanto LEED como VERDE recogen materiales con DAP en sus evaluaciones.",
+    fb_ko:"Incorrecto. Son LEED y VERDE los que incorporan materiales con DAP en sus evaluaciones." },
+
+  // ══ BLOQUE 7: NORMATIVA ══
+  { block:"Bloque 7 · Marco normativo",
+    q:"¿Cuáles son las dos normativas europeas más relevantes del marco actual en evaluación ambiental de edificios?",
+    opts:[
+      "ISO 14001 e ISO 14025",
+      "Directiva (UE) 2024/1275 sobre eficiencia energética de edificios y Reglamento (UE) 2024/3110 sobre comercialización de productos de construcción",
+      "RD 105/2008 y Ley 22/2011",
+      "CTE y Código Técnico de Sostenibilidad"
+    ], correct:1,
+    fb_ok:"Correcto. El marco normativo actual se apoya en la Directiva 2024/1275 (eficiencia energética de edificios) y el Reglamento 2024/3110 (productos de construcción).",
+    fb_ko:"Incorrecto. Las dos normativas clave son la Directiva 2024/1275 y el Reglamento 2024/3110." },
+
+  { block:"Bloque 7 · Marco normativo",
+    q:"¿Qué es el PCG (Potencial de Calentamiento Global) a lo largo del ciclo de vida según la DEE 2024/1275?",
+    opts:[
+      "La energía consumida durante la fase de uso del edificio",
+      "Un indicador que cuantifica las contribuciones en términos de calentamiento global de un edificio a lo largo de todo su ciclo de vida",
+      "Las emisiones exclusivamente generadas durante la construcción",
+      "El coste económico asociado a las emisiones de CO₂"
+    ], correct:1,
+    fb_ok:"Correcto. El PCG a lo largo del ciclo de vida es el indicador que cuantifica las contribuciones en términos de calentamiento global de un edificio durante todo su ciclo de vida.",
+    fb_ko:"Incorrecto. El PCG es el indicador que cuantifica las contribuciones al calentamiento global a lo largo de todo el ciclo de vida del edificio." },
+
+  { block:"Bloque 7 · Marco normativo",
+    q:"Según el Art. 7 de la DEE 2024/1275, ¿a partir de qué fecha deben incluir el PCG en el certificado energético todos los edificios nuevos con más de 1.000 m²?",
+    opts:["1 de enero de 2026","1 de enero de 2028","1 de enero de 2030","1 de julio de 2025"], correct:1,
+    fb_ok:"Correcto. A partir del 1 de enero de 2028 para edificios con superficie útil superior a 1.000 m².",
+    fb_ko:"Incorrecto. La fecha es el 1 de enero de 2028 para edificios de más de 1.000 m²." },
+
+  { block:"Bloque 7 · Marco normativo",
+    q:"Según la DEE 2024/1275, ¿a partir de qué fecha todos los edificios nuevos (sin límite de superficie) deben incluir el PCG en su certificado energético?",
+    opts:["1 de enero de 2026","1 de enero de 2028","1 de enero de 2030","Inmediatamente"], correct:2,
+    fb_ok:"Correcto. A partir del 1 de enero de 2030, todos los edificios nuevos deben declarar el PCG.",
+    fb_ko:"Incorrecto. La fecha para todos los edificios nuevos es el 1 de enero de 2030." },
+
+  { block:"Bloque 7 · Marco normativo",
+    q:"¿Cuál es la unidad en que se expresa el PCG según el Anexo III de la DEE 2024/1275?",
+    opts:[
+      "kWh/m² año",
+      "kg CO₂ eq/m² para un período de 50 años",
+      "MJ/m² año",
+      "Toneladas CO₂ totales"
+    ], correct:1,
+    fb_ok:"Correcto. El PCG se expresa como kg CO₂ eq/m² (de superficie útil) calculado a lo largo de un período de referencia de 50 años.",
+    fb_ko:"Incorrecto. La unidad es kg CO₂ eq/m² calculado en un período de referencia de 50 años." },
+
+  { block:"Bloque 7 · Marco normativo",
+    q:"¿Con qué norma deben realizarse los cálculos del PCG de los edificios según el Anexo III de la DEE 2024/1275?",
+    opts:["ISO 14001","EN 15978","ISO 14025","UNE-EN 15804"], correct:1,
+    fb_ok:"Correcto. Los cálculos deben realizarse conforme a la norma EN 15978 (Sostenibilidad en la construcción, evaluación del comportamiento ambiental de los edificios).",
+    fb_ko:"Incorrecto. La norma de referencia es la EN 15978." },
+
+  { block:"Bloque 7 · Marco normativo",
+    q:"¿Qué marco europeo define qué elementos y equipos técnicos de un edificio se incluyen en el cálculo del PCG?",
+    opts:[
+      "El Reglamento 305/2011",
+      "El indicador 1.2 del marco común Level(s) de la UE",
+      "La norma ISO 14025",
+      "El protocolo de Kioto"
+    ], correct:1,
+    fb_ok:"Correcto. La definición se establece en el indicador 1.2 del marco común Level(s) de la UE.",
+    fb_ko:"Incorrecto. Es el indicador 1.2 del marco Level(s) de la UE." },
+
+  { block:"Bloque 7 · Marco normativo",
+    q:"Según el RPC 2024/3110, ¿desde qué fecha deben incluir las declaraciones de prestaciones las características esenciales medioambientales predeterminadas a) a d) (efectos sobre el cambio climático)?",
+    opts:["Inmediatamente","8 de enero de 2026","9 de enero de 2030","1 de enero de 2028"], correct:1,
+    fb_ok:"Correcto. Las características esenciales a) a d) son obligatorias desde el 8 de enero de 2026.",
+    fb_ko:"Incorrecto. La fecha es el 8 de enero de 2026." },
+
+  { block:"Bloque 7 · Marco normativo",
+    q:"¿Cuáles son los cuatro subindicadores del PCG que deben declararse en la tabla de notificación del PCG?",
+    opts:[
+      "Energía, agua, residuos y transporte",
+      "PCG-fósil, PCG-biogénico, PCG-GEI (1+2) y PCG-uso del suelo y cambio de uso",
+      "Solo PCG total y PCG de la fase de uso",
+      "CO₂, CH₄, N₂O y HFC"
+    ], correct:1,
+    fb_ok:"Correcto. Los subindicadores del PCG son: PCG-fósil, PCG-biogénico, PCG-GEI (1+2) y PCG-uso tierra/cambio uso tierra, más el PCG-global (1+2+3).",
+    fb_ko:"Incorrecto. Los subindicadores son PCG-fósil, PCG-biogénico, PCG-GEI y PCG-uso del suelo." },
+
+  { block:"Bloque 7 · Marco normativo",
+    q:"¿En qué documento oficial debe indicarse el PCG a lo largo del ciclo de vida de los edificios nuevos?",
+    opts:[
+      "En el permiso de obra",
+      "En el certificado de eficiencia energética del edificio",
+      "En el plan de gestión de RCD",
+      "En el libro del edificio"
+    ], correct:1,
+    fb_ok:"Correcto. El PCG debe indicarse en el certificado de eficiencia energética del edificio.",
+    fb_ko:"Incorrecto. El PCG se incluye en el certificado de eficiencia energética." },
+
+  // ══ BLOQUE 8: SELECCIÓN DE MATERIALES ══
+  { block:"Bloque 8 · Selección de materiales eco-eficientes",
+    q:"¿Cuál de los siguientes materiales tiene el MAYOR impacto ambiental global según el cuadro de análisis de ciclo de vida?",
+    opts:["Aluminio","Poliuretano","Cerámica y Piedra","Poliestireno"], correct:2,
+    fb_ok:"Correcto. La cerámica y la piedra presentan los valores más altos (impacto pequeño = +++  en efecto invernadero, acidificación, contaminación, ozono, metales pesados y energía) lo que significa mayor impacto.",
+    fb_ko:"Incorrecto. La cerámica y la piedra tienen los valores +++ (impacto pequeño) salvo en residuos, lo que significa que tienen peor comportamiento global en comparación." },
+
+  { block:"Bloque 8 · Selección de materiales eco-eficientes",
+    q:"¿Cuál de los siguientes materiales genera más residuos sólidos en su ciclo de vida según el análisis del programa Simapro?",
+    opts:["Cerámica","Acero","Aluminio y poliuretano","Pino"], correct:2,
+    fb_ok:"Correcto. El aluminio y el poliuretano presentan +++ (mayor impacto) en residuos sólidos.",
+    fb_ko:"Incorrecto. El aluminio y el poliuretano tienen la mayor generación de residuos sólidos." },
+
+  { block:"Bloque 8 · Selección de materiales eco-eficientes",
+    q:"¿Cuáles son los criterios que definen a un material eco-eficiente?",
+    opts:[
+      "Mayor resistencia y menor precio",
+      "Consumo óptimo de materias primas/agua, energía óptima, emisiones/polvo óptimos y residuos óptimos",
+      "Solo uso de materiales reciclados",
+      "Fabricación exclusivamente nacional"
+    ], correct:1,
+    fb_ok:"Correcto. Un material eco-eficiente tiene consumo óptimo de materias primas y agua, consumo energético óptimo, generación óptima de emisiones/polvo y de residuos.",
+    fb_ko:"Incorrecto. Los criterios de eco-eficiencia cubren consumo de materias primas, energía, emisiones y residuos." },
+
+  { block:"Bloque 8 · Selección de materiales eco-eficientes",
+    q:"Para cimentaciones y estructuras, ¿cuál de los siguientes es un ejemplo de material eco-eficiente mencionado en el tema?",
+    opts:[
+      "Acero virgen sin reciclaje",
+      "Hormigón con áridos reciclados",
+      "PVC para encofrados",
+      "Poliestireno expandido como relleno"
+    ], correct:1,
+    fb_ok:"Correcto. El hormigón con áridos reciclados es un ejemplo eco-eficiente para cimentaciones y estructuras.",
+    fb_ko:"Incorrecto. El ejemplo eco-eficiente para estructuras es el hormigón con áridos reciclados." },
+
+  { block:"Bloque 8 · Selección de materiales eco-eficientes",
+    q:"¿Cuál de los siguientes aislamientos es de origen natural y se menciona como eco-eficiente?",
+    opts:[
+      "Poliestireno extruido (XPS)",
+      "Espuma de poliuretano proyectado",
+      "Panel de corcho aglomerado y manta de cáñamo",
+      "Lana de roca sintética"
+    ], correct:2,
+    fb_ok:"Correcto. El panel de corcho aglomerado y la manta de cáñamo son aislamientos de origen natural y eco-eficientes.",
+    fb_ko:"Incorrecto. Los aislamientos naturales eco-eficientes son el corcho aglomerado y la manta de cáñamo." },
+
+  { block:"Bloque 8 · Selección de materiales eco-eficientes",
+    q:"¿Cuál de los siguientes NO es un ejemplo de cubierta eco-eficiente según el tema?",
+    opts:[
+      "Cubierta solar con paneles fotovoltaicos",
+      "Cubierta ecológica ajardinada",
+      "Tejas cerámicas recuperadas y reutilizadas",
+      "Cubierta de PVC con aislamiento de poliuretano"
+    ], correct:3,
+    fb_ok:"Correcto. La cubierta de PVC con poliuretano no se menciona como eco-eficiente; los ejemplos son cubiertas solares, ajardinadas y con tejas cerámicas o pizarra.",
+    fb_ko:"Incorrecto. La cubierta de PVC/poliuretano no es el ejemplo eco-eficiente del tema." },
+
+  { block:"Bloque 8 · Selección de materiales eco-eficientes",
+    q:"¿Cómo se sintetizan las conclusiones del tema respecto al ciclo de vida de materiales y edificios?",
+    opts:[
+      "Son ciclos completamente independientes",
+      "El ciclo de vida de los materiales ocurre solo durante la fabricación",
+      "Existen dos ciclos de vida entrelazados: el de los materiales y el de la edificación",
+      "Solo importa el ciclo de vida del edificio completo"
+    ], correct:2,
+    fb_ok:"Correcto. La conclusión del tema es que existen dos ciclos de vida entrelazados: el de los materiales y el de la edificación.",
+    fb_ko:"Incorrecto. La conclusión es que hay dos ciclos entrelazados: el de los materiales y el de la edificación." },
+
+  { block:"Bloque 8 · Selección de materiales eco-eficientes",
+    q:"¿Cuántas etapas contempla el ciclo de vida de la edificación según las conclusiones del tema?",
+    opts:["3","4","5","6"], correct:2,
+    fb_ok:"Correcto. El ciclo de vida de la edificación tiene 5 etapas: extracción/producción, proyecto, ejecución (puesta en obra), uso/mantenimiento y deconstrucción (retirada).",
+    fb_ko:"Incorrecto. El ciclo de vida de la edificación tiene 5 etapas." },
+
+  { block:"Bloque 8 · Selección de materiales eco-eficientes",
+    q:"¿Cuál de los siguientes materiales para fábricas de muros se considera eco-eficiente?",
+    opts:[
+      "Ladrillo macizo de arcilla cocida tradicional",
+      "Bloque de cáñamo y bloque de arcilla expandida",
+      "Ladrillo de silicato cálcico sin tratamiento",
+      "Bloque de hormigón convencional sin áridos reciclados"
+    ], correct:1,
+    fb_ok:"Correcto. El bloque de cáñamo y el bloque de arcilla expandida son ejemplos eco-eficientes para fábricas.",
+    fb_ko:"Incorrecto. Los ejemplos eco-eficientes para fábricas incluyen bloque de cáñamo, hormigón celular y arcilla expandida." },
+
+]; // fin QUESTIONS
+
+// ─────────────────────────────────────────────
+//  LÓGICA
+// ─────────────────────────────────────────────
+const TOTAL = QUESTIONS.length;
+let answers  = {};
+let checked  = false;
+
+// Bloques únicos
+const blocks = [...new Set(QUESTIONS.map(q => q.block))];
+
+document.getElementById('s-total').textContent = TOTAL;
+
+// Filtros
+const filterWrap = document.getElementById('filter-wrap');
+const allBtn = document.createElement('button');
+allBtn.className = 'filter-btn active';
+allBtn.textContent = 'Todas';
+allBtn.dataset.block = 'ALL';
+filterWrap.appendChild(allBtn);
+blocks.forEach(b => {
+  const btn = document.createElement('button');
+  btn.className = 'filter-btn';
+  btn.textContent = b;
+  btn.dataset.block = b;
+  filterWrap.appendChild(btn);
+});
+
+filterWrap.addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const sel = btn.dataset.block;
+  document.querySelectorAll('.question-card').forEach(card => {
+    card.style.display = (sel === 'ALL' || card.dataset.block === sel) ? '' : 'none';
+  });
+  document.querySelectorAll('.block-title').forEach(t => {
+    t.style.display = (sel === 'ALL' || t.dataset.block === sel) ? '' : 'none';
+  });
+});
+
+function renderQuestions() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  let curBlock = '';
+  QUESTIONS.forEach((item, i) => {
+    if (item.block !== curBlock) {
+      curBlock = item.block;
+      const title = document.createElement('div');
+      title.className = 'block-title';
+      title.textContent = curBlock;
+      title.dataset.block = curBlock;
+      container.appendChild(title);
+    }
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.dataset.correct = item.correct;
+    card.dataset.block = item.block;
+    card.innerHTML = `
+      <div class="q-header">
+        <div class="q-num">${i+1}</div>
+        <div class="q-text">${item.q}</div>
+      </div>
+      <div class="options">
+        ${item.opts.map((o,j) => `
+          <label class="option-label" data-q="${i}" data-val="${j}">
+            <input type="radio" name="q${i}" value="${j}"> ${o}
+          </label>`).join('')}
+      </div>
+      <div class="feedback fb-ok">${'✔ ' + item.fb_ok}</div>
+      <div class="feedback fb-ko">${'✘ ' + item.fb_ko}</div>
+    `;
+    container.appendChild(card);
+  });
+
+  // eventos radio
+  document.querySelectorAll('.option-label').forEach(label => {
+    label.addEventListener('click', () => {
+      if (checked) return;
+      const q = label.dataset.q;
+      const val = label.dataset.val;
+      document.querySelectorAll(`[data-q="${q}"]`).forEach(l => l.classList.remove('selected'));
+      label.classList.add('selected');
+      answers[q] = val;
+      updateStats();
+    });
+  });
+}
+
+function updateStats() {
+  const count = Object.keys(answers).length;
+  document.getElementById('s-answered').textContent = count;
+  const pct = TOTAL ? (count / TOTAL * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function checkAll() {
+  if (Object.keys(answers).length < TOTAL) {
+    const go = confirm(`Tienes ${TOTAL - Object.keys(answers).length} pregunta(s) sin responder. ¿Continuar?`);
+    if (!go) return;
+  }
+  checked = true;
+  let correct = 0;
+  document.querySelectorAll('.question-card').forEach((card, i) => {
+    const correctVal = String(card.dataset.correct);
+    const selected = card.querySelector('input[type="radio"]:checked');
+    const fb_ok = card.querySelectorAll('.feedback')[0];
+    const fb_ko = card.querySelectorAll('.feedback')[1];
+
+    card.querySelectorAll('.option-label').forEach(label => {
+      label.style.pointerEvents = 'none';
+      if (label.dataset.val === correctVal) {
+        label.classList.add('correct');
+        label.classList.remove('selected');
+      }
+    });
+
+    if (selected) {
+      if (selected.value === correctVal) {
+        correct++;
+        fb_ok.classList.add('show');
+      } else {
+        selected.closest('.option-label').classList.add('wrong');
+        fb_ko.classList.add('show');
+      }
+    } else {
+      fb_ko.classList.add('show');
+    }
+  });
+
+  const results = document.getElementById('results');
+  results.style.display = 'block';
+  results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const pct = Math.round((correct / TOTAL) * 100);
+  document.getElementById('pct-val').textContent = pct + '%';
+  document.getElementById('stat-ok').textContent  = correct;
+  document.getElementById('stat-fail').textContent = TOTAL - correct;
+
+  const msg = pct >= 90 ? '🏆 Excelente dominio del tema. ¡Enhorabuena!'
+    : pct >= 70 ? '👍 Buen resultado. Repasa los fallos.'
+    : pct >= 50 ? '📚 Aprobado justo. Conviene repasar más.'
+    : '⚠ Necesitas repasar el tema con más profundidad.';
+  document.getElementById('score-msg').textContent = msg;
+
+  const circumference = 314;
+  const offset = circumference - (pct / 100) * circumference;
+  setTimeout(() => {
+    document.getElementById('score-circle').style.strokeDashoffset = offset;
+  }, 200);
+
+  document.getElementById('check-all-btn').disabled = true;
+  document.getElementById('check-all-btn').style.opacity = '0.4';
+}
+
+function resetQuiz() { location.reload(); }
+
+renderQuestions();
+</script>
+</body>
+</html>
